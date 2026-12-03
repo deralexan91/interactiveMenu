@@ -27,7 +27,7 @@ router.post('/register', authLimiter, optionalAuth, async (req, res) => {
 });
 
 router.get('/me', requireAuth, async (req, res) => {
-  res.json({ user: await authService.me(req.user.id) });
+  res.json({ user: { ...(await authService.me(req.user.id)), impersonated: Boolean(req.user.impersonatedBy) } });
 });
 
 router.get('/users', requireAuth, requireOwner, async (req, res) => {

@@ -62,6 +62,9 @@ body {
   .btn-danger {
     @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 text-danger hover:bg-danger-bg;
   }
+  .btn-danger-solid {
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-danger text-white hover:bg-danger/90;
+  }
   .btn-sm {
     @apply px-2.5 py-1.5 text-xs;
   }

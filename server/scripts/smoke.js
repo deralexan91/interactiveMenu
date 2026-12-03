@@ -1,5 +1,6 @@
 // End-to-end API check against a running server (default http://localhost:3001).
 // Usage: npm run smoke -w server   (needs `npm run db:seed` first)
+import bcrypt from 'bcryptjs';
 import pool from '../src/db/pool.js';
 
 const BASE = process.env.SMOKE_URL || 'http://localhost:3001';
@@ -188,7 +189,50 @@ const custom = await call('GET', '/admin/dashboard/top-items?period=custom&from=
 check('custom range', custom.status === 200, custom.data);
 check('bad range 400', (await call('GET', '/admin/dashboard/top-items?period=custom&from=2026-11-15&to=2026-11-01', { token: demo })).status === 400);
 
+// ── Platform admin ────────────────────────────────────────
+const PA_EMAIL = 'smoke-platform@menuia.test';
+await pool.query(
+  `INSERT INTO platform_admins (email, password_hash, name) VALUES ($1, $2, 'Smoke')
+   ON CONFLICT (email) DO UPDATE SET password_hash = EXCLUDED.password_hash`,
+  [PA_EMAIL, await bcrypt.hash('smoke-platform-1', 10)],
+);
+check('platform bad password 401', (await call('POST', '/platform/login', { body: { email: PA_EMAIL, password: 'nope-nope' } })).status === 401);
+const paLogin = await call('POST', '/platform/login', { body: { email: PA_EMAIL, password: 'smoke-platform-1' } });
+check('platform login', paLogin.status === 200 && paLogin.data.token, paLogin.data);
+const pa = paLogin.data.token;
+check('restaurant token rejected by platform', (await call('GET', '/platform/restaurants', { token: demo })).status === 401);
+check('platform token rejected by restaurant panel', (await call('GET', '/admin/me', { token: pa })).status === 401);
+check('platform without token 401', (await call('GET', '/platform/restaurants')).status === 401);
+
+const plist = await call('GET', '/platform/restaurants', { token: pa });
+const fogon = plist.data.restaurants?.find((r) => r.slug === SLUG);
+check('platform lists restaurants', plist.status === 200 && fogon?.owner_email === 'demo@menuia.co' && fogon.items === 29, fogon);
+check('platform list has activity', fogon?.views_30d > 0 && fogon.last_activity, fogon);
+
+const imp = await call('POST', `/platform/restaurants/${fogon.id}/impersonate`, { token: pa });
+check('impersonate', imp.status === 200 && imp.data.token, imp.data);
+const impMe = await call('GET', '/admin/me', { token: imp.data.token });
+check('impersonated panel session', impMe.data.user?.restaurant_id === fogon.id && impMe.data.user.impersonated === true, impMe.data);
+check('normal session not impersonated', (await call('GET', '/admin/me', { token: demo })).data.user.impersonated === false);
+check('impersonate unknown 404', (await call('POST', '/platform/restaurants/00000000-0000-4000-8000-000000000000/impersonate', { token: pa })).status === 404);
+
+const doomed = await call('POST', '/admin/register', {
+  body: { restaurant_name: 'Smoke Borrar', city: 'Ibagué', name: 'Borrar', email: 'smoke-borrar@menuia.test', password: 'smoke-pass-1' },
+});
+const doomedSlug = doomed.data.restaurant?.slug;
+check('doomed restaurant menu works', (await call('GET', `/${doomedSlug}/menu`)).status === 200);
+const del = await call('DELETE', `/platform/restaurants/${doomed.data.restaurant?.id}`, { token: pa });
+check('platform delete', del.status === 200 && del.data.deleted?.slug === doomedSlug, del.data);
+check('deleted restaurant menu 404', (await call('GET', `/${doomedSlug}/menu`)).status === 404);
+check('deleted owner cannot log in', (await call('POST', '/admin/login', { body: { email: 'smoke-borrar@menuia.test', password: 'smoke-pass-1' } })).status === 401);
+check('delete again 404', (await call('DELETE', `/platform/restaurants/${doomed.data.restaurant?.id}`, { token: pa })).status === 404);
+check('reserved slug plataforma', !(await call('POST', '/admin/register', {
+  body: { restaurant_name: 'Plataforma', name: 'X', email: 'smoke-plat@menuia.test', password: 'smoke-pass-1' },
+})).data.restaurant?.slug.match(/^plataforma$/));
+
 // ── Cleanup ───────────────────────────────────────────────
+await pool.query("DELETE FROM restaurants WHERE id IN (SELECT restaurant_id FROM admin_users WHERE email LIKE 'smoke-%@menuia.test')");
+await pool.query('DELETE FROM platform_admins WHERE email = $1', [PA_EMAIL]);
 await pool.query('DELETE FROM restaurants WHERE id = $1', [otherRid]);
 await pool.query("DELETE FROM events WHERE session_id IN ('smoke-session', 'smoke-beacon')");
 await pool.end();

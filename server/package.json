@@ -13,7 +13,8 @@
     "jobs:run": "node scripts/run-jobs.js",
     "smoke": "node scripts/smoke.js",
     "db:backup": "node scripts/backup.js",
-    "db:restore": "node scripts/restore.js"
+    "db:restore": "node scripts/restore.js",
+    "platform:admin": "node scripts/platform-admin.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.15.0",

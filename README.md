@@ -23,12 +23,12 @@ npm run dev                        # db + API (:3001) + cliente (:5173) a la vez
 
 - Menú demo: http://localhost:5173/el-fogon-ibague (añade `?hora=08:00` para previsualizar otra hora)
 - Panel: http://localhost:5173/admin/login — `demo@menuia.co` / `demo1234`
-- Pruebas de la API (65 comprobaciones, con la API corriendo): `npm run smoke -w server`
+- Pruebas de la API (82 comprobaciones, con la API corriendo): `npm run smoke -w server`
 - Jobs a mano: `npm run jobs:run -w server -- popular|daily|backfill 30`
 
 Tras re-ejecutar `db:seed` con la API encendida, reiníciala (o espera 5 min): la caché del menú guarda los ids anteriores.
 
-## Funcionalidades (MVP: las 7 del spec + «Mi orden»)
+## Funcionalidades (MVP: las 7 del spec + «Mi orden» + panel de MenuIA)
 
 1. **QR → menú interactivo** — `/:slug`, pestañas de categorías con scroll-spy, tarjetas, detalle en bottom sheet (`<dialog>` nativo), buscador. QR PNG/SVG descargable en Ajustes.
 2. **Venta cruzada** — reglas manuales (complemento/bebida/postre/combo), máx. 3 por prioridad; se ocultan si el plato sugerido está fuera de horario o filtrado (así el café sale a las 3 p. m. y la cerveza a las 7 p. m.).
@@ -38,6 +38,7 @@ Tras re-ejecutar `db:seed` con la API encendida, reiníciala (o espera 5 min): l
 6. **Descripciones con IA** — Claude (`CLAUDE_MODEL`, por defecto `claude-sonnet-5-5`), vista previa y confirmación por plato, generación masiva, conmutador original/IA. También para la descripción del restaurante.
 7. **Analítica** — eventos en lotes (30 s + `sendBeacon` al salir) → dashboard: hoy vs. ayer a la misma hora, top/bottom 10, categorías, horas pico, tendencia diaria/semanal, conversión por regla.
 8. **Mi orden** (extra, fuera del spec) — el cliente agrega platos con cantidad y nota; la pestaña «Mi orden» (`#orden`) muestra la lista y el total para enseñársela al mesero. Solo vive en el teléfono (`localStorage`, caduca a las 12 h); no se envía al restaurante. Avisa si un plato ya no está disponible a esa hora.
+9. **Panel de MenuIA** (`/plataforma`, extra) — para el equipo de MenuIA: todos los restaurantes con propietario, platos y escaneos; «Entrar al panel» (sesión de 2 h con banner) y «Eliminar» (borra restaurante, datos y fotos; confirma escribiendo el nombre). Cuentas en `platform_admins`, solo por `npm run platform:admin -- correo "Nombre"`.
 
 ## Decisiones y desviaciones respecto al spec
 

@@ -3,37 +3,43 @@
 import axios from 'axios';
 
 export const API_URL = (import.meta.env.VITE_API_URL || '/api/v1').replace(/\/$/, '');
-const TOKEN_KEY = 'menuia_token';
 
-export const tokenStore = {
-  get: () => {
-    try {
-      return localStorage.getItem(TOKEN_KEY);
-    } catch {
-      return null;
-    }
-  },
-  set: (t) => {
-    try {
-      localStorage.setItem(TOKEN_KEY, t);
-    } catch {
-      /* private mode */
-    }
-  },
-  clear: () => {
-    try {
-      localStorage.removeItem(TOKEN_KEY);
-    } catch {
-      /* private mode */
-    }
-  },
-};
+function storage(key) {
+  return {
+    get: () => {
+      try {
+        return localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    },
+    set: (t) => {
+      try {
+        localStorage.setItem(key, t);
+      } catch {
+        /* private mode */
+      }
+    },
+    clear: () => {
+      try {
+        localStorage.removeItem(key);
+      } catch {
+        /* private mode */
+      }
+    },
+  };
+}
+
+// Restaurant panel session, and the separate MenuIA platform-admin session.
+export const tokenStore = storage('menuia_token');
+export const platformTokenStore = storage('menuia_platform_token');
 
 const api = axios.create({ baseURL: API_URL, timeout: 20_000 });
 
 api.interceptors.request.use((config) => {
-  const token = tokenStore.get();
-  if (token && config.url?.startsWith('/admin')) config.headers.Authorization = `Bearer ${token}`;
+  const url = config.url || '';
+  const token = url.startsWith('/admin') ? tokenStore.get() : url.startsWith('/platform') ? platformTokenStore.get() : null;
+  if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 

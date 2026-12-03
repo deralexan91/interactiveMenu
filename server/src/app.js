@@ -15,6 +15,7 @@ import adminCrossSellRoutes from './routes/adminCrossSell.js';
 import adminDashboardRoutes from './routes/adminDashboard.js';
 import publicMenuRoutes from './routes/publicMenu.js';
 import eventRoutes from './routes/events.js';
+import platformRoutes from './routes/platform.js';
 
 export function createApp() {
   const app = express();
@@ -51,6 +52,7 @@ export function createApp() {
   admin.use(adminCrossSellRoutes);
   admin.use(adminDashboardRoutes);
   api.use('/admin', admin);
+  api.use('/platform', platformRoutes);
 
   // Public customer menu: /api/v1/:slug/...
   api.use('/:slug', publicLimiter, publicMenuRoutes, eventRoutes);

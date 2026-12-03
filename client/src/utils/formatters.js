@@ -36,3 +36,16 @@ export function delta(current, previous) {
   if (!previous) return null;
   return (current - previous) / previous;
 }
+
+/** Timestamp → "3 dic 2026" */
+export const formatDate = (ts) =>
+  new Date(ts).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', '');
+
+const relFmt = new Intl.RelativeTimeFormat('es-CO', { numeric: 'auto' });
+/** Timestamp → "hace 3 horas", "ayer", "hace 12 días" */
+export function formatRelative(ts) {
+  const minutes = Math.round((new Date(ts) - Date.now()) / 60_000);
+  if (Math.abs(minutes) < 60) return relFmt.format(minutes, 'minute');
+  if (Math.abs(minutes) < 60 * 24) return relFmt.format(Math.round(minutes / 60), 'hour');
+  return relFmt.format(Math.round(minutes / (60 * 24)), 'day');
+}

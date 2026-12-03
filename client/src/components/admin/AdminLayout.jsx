@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth.jsx';
+import { tokenStore } from '../../services/api.js';
 import { ToastProvider } from '../shared/Toast.jsx';
 import Icon from '../shared/Icon.jsx';
 
@@ -14,8 +15,23 @@ export default function AdminLayout({ title, actions, children }) {
   const { user, logout } = useAuth();
   const restaurant = user?.restaurant;
 
+  function backToPlatform() {
+    tokenStore.clear();
+    window.location.assign('/plataforma');
+  }
+
   return (
     <ToastProvider>
+      {user?.impersonated && (
+        <div role="status" className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-ai px-4 py-2 text-center text-sm text-white">
+          <span>
+            Modo administrador: estás en el panel de <strong>{restaurant?.name}</strong>.
+          </span>
+          <button type="button" onClick={backToPlatform} className="rounded-md bg-white/15 px-2.5 py-1 font-semibold hover:bg-white/25">
+            Volver a la plataforma
+          </button>
+        </div>
+      )}
       <div className="min-h-dvh lg:flex">
         <aside className="hidden w-60 shrink-0 flex-col border-r border-line bg-surface lg:flex">
           <div className="flex items-center gap-2 px-5 py-5">

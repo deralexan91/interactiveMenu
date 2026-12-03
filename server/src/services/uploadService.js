@@ -18,18 +18,17 @@ export const imageUpload = multer({
     TYPES[file.mimetype] ? cb(null, true) : cb(new HttpError(400, 'Solo se admiten imágenes JPG, PNG o WebP')),
 }).single('image');
 
+// New secret keys (sb_secret_…) are not JWTs and go in `apikey` only; legacy service_role JWTs also need Bearer.
+const supabaseHeaders = () => {
+  const secret = config.supabaseServiceKey;
+  return { ...(secret.startsWith('eyJ') && { Authorization: `Bearer ${secret}` }), apikey: secret, 'Content-Type': 'application/json' };
+};
+
 async function toSupabase(key, file) {
   const url = `${config.supabaseUrl}/storage/v1/object/${config.supabaseBucket}/${key}`;
-  const secret = config.supabaseServiceKey;
   const res = await fetch(url, {
     method: 'POST',
-    headers: {
-      // New secret keys (sb_secret_…) are not JWTs and go in `apikey` only; legacy service_role JWTs also need Bearer.
-      ...(secret.startsWith('eyJ') && { Authorization: `Bearer ${secret}` }),
-      apikey: secret,
-      'Content-Type': file.mimetype,
-      'x-upsert': 'true',
-    },
+    headers: { ...supabaseHeaders(), 'Content-Type': file.mimetype, 'x-upsert': 'true' },
     body: file.buffer,
   });
   if (!res.ok) throw new HttpError(502, `No se pudo subir la imagen (${res.status})`);
@@ -61,6 +60,39 @@ async function toDisk(key, file) {
   await fs.mkdir(path.dirname(target), { recursive: true });
   await fs.writeFile(target, file.buffer);
   return `${config.publicApiUrl}/uploads/${key}`;
+}
+
+/**
+ * Best-effort removal of every image under <restaurantId>/ (used when a restaurant is deleted).
+ * Returns the number of files removed; never throws, so a storage hiccup can't block the deletion.
+ * Cloudinary uploads are not removed (delete them from the Cloudinary console if used).
+ */
+export async function removeRestaurantImages(restaurantId) {
+  try {
+    if (config.supabaseUrl && config.supabaseServiceKey) {
+      const base = `${config.supabaseUrl}/storage/v1/object`;
+      const list = await fetch(`${base}/list/${config.supabaseBucket}`, {
+        method: 'POST',
+        headers: supabaseHeaders(),
+        body: JSON.stringify({ prefix: restaurantId, limit: 1000 }),
+      }).then((r) => (r.ok ? r.json() : []));
+      const prefixes = list.filter((f) => f.id).map((f) => `${restaurantId}/${f.name}`);
+      if (!prefixes.length) return 0;
+      const res = await fetch(`${base}/${config.supabaseBucket}`, {
+        method: 'DELETE',
+        headers: supabaseHeaders(),
+        body: JSON.stringify({ prefixes }),
+      });
+      return res.ok ? prefixes.length : 0;
+    }
+    const dir = path.join(UPLOAD_DIR, restaurantId);
+    const files = await fs.readdir(dir).catch(() => []);
+    await fs.rm(dir, { recursive: true, force: true });
+    return files.length;
+  } catch (err) {
+    console.error(`[upload] could not remove images of ${restaurantId}:`, err.message);
+    return 0;
+  }
 }
 
 /** Stores the multer file under <restaurantId>/<kind>-<random>.<ext> and returns its public URL. */

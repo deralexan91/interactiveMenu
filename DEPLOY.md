@@ -86,6 +86,17 @@ npm run db:backup
 It saves every table to `backups/<date>/`. Copy that folder somewhere safe, such as Google Drive. It contains password hashes, so keep it private.
 To restore into a new, empty database: `npm run db:migrate` and then `npm run db:restore -- backups/<date>`.
 
+## 8. Your MenuIA admin panel
+
+`/plataforma` lists every restaurant, lets you enter any restaurant's panel (2-hour session, with a purple banner) and delete restaurants.
+Your admin account is created from your PC, never from the website. In PowerShell inside `menuia`, with the same `DATABASE_URL` / `DATABASE_SSL` lines as in step 2:
+```powershell
+npm.cmd run db:migrate
+npm.cmd run platform:admin -- you@email.com "Your name"
+```
+It prints a generated password once. Save it in a password manager, then sign in at `https://<your-netlify>/plataforma/login`.
+Running the same command again for the same email gives you a new password, if you lose it.
+
 ## Updating the site later
 
 Commit and `git push`. Render and Netlify redeploy by themselves within a few minutes.

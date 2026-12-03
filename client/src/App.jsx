@@ -13,6 +13,8 @@ const DashboardPage = lazy(() => import('./pages/DashboardPage.jsx'));
 const AdminPage = lazy(() => import('./pages/AdminPage.jsx'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage.jsx'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage.jsx'));
+const PlatformLoginPage = lazy(() => import('./pages/PlatformLoginPage.jsx'));
+const PlatformPage = lazy(() => import('./pages/PlatformPage.jsx'));
 
 export default function App() {
   return (
@@ -36,6 +38,8 @@ export default function App() {
             <Route path="ajustes" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
+          <Route path="/plataforma" element={<PlatformPage />} />
+          <Route path="/plataforma/login" element={<PlatformLoginPage />} />
           <Route path="/:slug" element={<MenuPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
