@@ -22,7 +22,7 @@ Keep the repository **private** (Settings → General → Danger Zone → Change
 1. At supabase.com sign in with GitHub → **New project**.
    - Name: `menuia`
    - Database password: click **Generate**, then make sure it has **only letters and numbers**. Symbols break the connection URL. 📋 Save it.
-   - Region: **East US (North Virginia)**, the same region as the API, so they're close together.
+   - Region: **East US (Ohio)**, the same region as the API in `render.yaml`.
 2. When the project is ready, click **Connect** (top of the page) → **Session pooler** → copy the URI. 📋 This is `DATABASE_URL`. Replace `[YOUR-PASSWORD]` with your password.
    Use the *Session pooler* URI, not *Direct connection*: Render can't reach the direct one.
 3. **Storage** → **New bucket** → name `menuia`, turn **Public bucket** ON → Create.
