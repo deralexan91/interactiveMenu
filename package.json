@@ -1,0 +1,29 @@
+{
+  "name": "menuia",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MenuIA — menú digital con IA y analítica para restaurantes colombianos",
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n db,api,web -c gray,blue,green \"npm run db:dev -w server\" \"npm run dev -w server\" \"npm run dev -w client\"",
+    "dev:api": "npm run dev -w server",
+    "dev:web": "npm run dev -w client",
+    "db:dev": "npm run db:dev -w server",
+    "db:migrate": "npm run db:migrate -w server",
+    "db:seed": "npm run db:seed -w server",
+    "db:backup": "npm run db:backup -w server --",
+    "db:restore": "npm run db:restore -w server --",
+    "build": "npm run build -w client",
+    "start": "npm run start -w server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

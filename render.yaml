@@ -1,0 +1,45 @@
+# Render Blueprint: the MenuIA API on the free plan.
+# Render → New → Blueprint → pick this repository. Values marked sync: false are asked for once.
+services:
+  - type: web
+    name: menuia-api
+    runtime: node
+    plan: free
+    region: virginia
+    buildCommand: npm ci
+    startCommand: npm run start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: DATABASE_URL # Supabase → Connect → Session pooler
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      - key: SUPABASE_BUCKET
+        value: menuia
+      - key: CORS_ORIGIN # the Netlify site, e.g. https://menuia.netlify.app
+        sync: false
+      - key: PUBLIC_MENU_URL # same as CORS_ORIGIN; this is what the QR codes point to
+        sync: false
+      - key: PUBLIC_API_URL # this service's own URL, e.g. https://menuia-api.onrender.com
+        sync: false
+      - key: ANTHROPIC_API_KEY # optional: AI descriptions answer "not configured" without it
+        sync: false
+      - key: CLAUDE_MODEL
+        value: claude-sonnet-5-5
+      - key: ENABLE_JOBS
+        value: "true"
+      - key: POPULAR_MIN_TAPS
+        value: "3"

@@ -1,0 +1,15 @@
+# Netlify: the customer menu + owner panel (static React build).
+# Set VITE_API_URL in Netlify → Site configuration → Environment variables,
+# e.g. https://menuia-api.onrender.com/api/v1. Changing it needs a redeploy.
+[build]
+  command = "npm run build -w client"
+  publish = "client/dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# SPA fallback (also in client/public/_redirects)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
