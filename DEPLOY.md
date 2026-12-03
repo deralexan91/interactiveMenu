@@ -14,13 +14,8 @@ Do the steps in this order: each one needs an address from the one before. Keep 
 
 ## 1. GitHub
 
-1. Create a **private** repository named `menuia`. Leave it empty: no README, no .gitignore, no license.
-2. In PowerShell, inside the `menuia` folder:
-   ```powershell
-   git remote add origin https://github.com/<your-user>/menuia.git
-   git push -u origin main
-   ```
-   A browser window opens the first time to sign in to GitHub.
+Done: the code is in `https://github.com/deralexan91/interactiveMenu` (branch `main`).
+Keep the repository **private** (Settings → General → Danger Zone → Change visibility).
 
 ## 2. Supabase (database + photos)
 
@@ -47,7 +42,7 @@ Do the steps in this order: each one needs an address from the one before. Keep 
 
 ## 3. Render (API)
 
-1. At render.com sign in with GitHub → **New → Blueprint** → choose the `menuia` repository. Render reads `render.yaml`.
+1. At render.com sign in with GitHub → **New → Blueprint** → choose the `interactiveMenu` repository. Render reads `render.yaml`.
 2. It asks for the values marked `sync: false`:
    | Variable | Value |
    |---|---|
@@ -64,7 +59,7 @@ Do the steps in this order: each one needs an address from the one before. Keep 
 
 ## 4. Netlify (menu + owner panel)
 
-1. At netlify.com sign in with GitHub → **Add new project → Import an existing project** → GitHub → `menuia`. The build settings come from `netlify.toml`; don't change them.
+1. At netlify.com sign in with GitHub → **Add new project → Import an existing project** → GitHub → `interactiveMenu`. The build settings come from `netlify.toml`; don't change them.
 2. Before deploying, add an environment variable: `VITE_API_URL` = `https://menuia-api.onrender.com/api/v1`.
 3. **Deploy**. Then **Project configuration → Change project name** to choose your address, e.g. `menuia` → `https://menuia.netlify.app`. 📋 Save it.
 
