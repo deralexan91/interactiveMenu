@@ -19,7 +19,7 @@ const config = {
   cloudinaryUrl: env.CLOUDINARY_URL || '',
   enableJobs: env.ENABLE_JOBS !== 'false',
   popularMinTaps: Number(env.POPULAR_MIN_TAPS) || 3,
-  corsOrigins: (env.CORS_ORIGIN || 'http://localhost:5173').split(',').map((s) => s.trim()).filter(Boolean),
+  corsOrigins: (env.CORS_ORIGIN || 'http://localhost:5173').split(',').map((s) => s.trim().replace(/\/+$/, '')).filter(Boolean),
   publicMenuUrl: (env.PUBLIC_MENU_URL || 'http://localhost:5173').replace(/\/$/, ''),
   publicApiUrl: (env.PUBLIC_API_URL || `http://localhost:${Number(env.PORT) || 3001}`).replace(/\/$/, ''),
 };
