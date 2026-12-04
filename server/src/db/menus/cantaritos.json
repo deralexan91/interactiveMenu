@@ -1,0 +1,182 @@
+{
+  "restaurant": {
+    "cuisine_type": "Mexicana",
+    "description": "Cocina mexicana para compartir: tacos, birria, burritos y cantaritos bien fríos. Precios finales, impuestos incluidos. Si tienes alguna alergia o restricción alimenticia, por favor infórmanos antes de ordenar. Este establecimiento sugiere una propina del 10% la cual podrá ser aceptada, modificada o rechazada, de acuerdo con su valoración del servicio."
+  },
+  "categories": [
+    {
+      "name": "Tacos",
+      "items": [
+        { "name": "Tacos de pastor", "price": 22900, "description": "Tres tacos en tortillas de maíz hechos a mano" },
+        { "name": "Tacos de cochinita", "price": 22900, "description": "Tres tacos en tortillas de maíz hechos a mano" },
+        { "name": "Tacos de chicharrón y chorizo", "price": 22900, "description": "Tres tacos en tortillas de maíz hechos a mano" },
+        { "name": "Tacos de birria", "price": 24900, "description": "Tres tacos en tortillas de maíz hechos a mano" }
+      ]
+    },
+    {
+      "name": "Taquizas",
+      "items": [
+        { "name": "Taquiza 9 tacos", "price": 63000, "description": "Cada orden de 3 tacos es de la misma proteína. Las órdenes de birria tienen un costo adicional de $2,500 por cada 3 tacos" },
+        { "name": "Taquiza 12 tacos", "price": 85000, "description": "Cada orden de 3 tacos es de la misma proteína. Las órdenes de birria tienen un costo adicional de $2,500 por cada 3 tacos" },
+        { "name": "Taquiza 15 tacos", "price": 107000, "description": "Cada orden de 3 tacos es de la misma proteína. Las órdenes de birria tienen un costo adicional de $2,500 por cada 3 tacos" }
+      ]
+    },
+    {
+      "name": "Enchiladas",
+      "items": [
+        { "name": "Enchiladas de chicharrón y chorizo", "price": 26000, "description": "4 tortillas de maíz con salsa de tomate de la casa, queso y lechuga" },
+        { "name": "Enchiladas de pastor", "price": 26000, "description": "4 tortillas de maíz con salsa de tomate de la casa, queso y lechuga" },
+        { "name": "Enchiladas de cochinita", "price": 26000, "description": "4 tortillas de maíz con salsa de tomate de la casa, queso y lechuga" },
+        { "name": "Enchiladas de birria", "price": 28000, "description": "4 tortillas de maíz con salsa de tomate de la casa, queso y lechuga" }
+      ]
+    },
+    {
+      "name": "Papas chingonas",
+      "items": [
+        { "name": "Papas chingonas de cochinita", "price": 28000, "description": "Papas fritas con guacamole, carne queso, frijoles y pico de gallo" },
+        { "name": "Papas chingonas de pastor", "price": 28000, "description": "Papas fritas con guacamole, carne queso, frijoles y pico de gallo" },
+        { "name": "Papas chingonas de birria", "price": 30000, "description": "Papas fritas con guacamole, carne queso, frijoles y pico de gallo" }
+      ]
+    },
+    {
+      "name": "Nachos",
+      "items": [
+        { "name": "Nachos de cochinita", "price": 25900, "description": "Nachos con guacamole, carne queso, frijoles y pico de gallo" },
+        { "name": "Nachos de pastor", "price": 25900, "description": "Nachos con guacamole, carne queso, frijoles y pico de gallo" },
+        { "name": "Nachos de birria", "price": 28000, "description": "Nachos con guacamole, carne queso, frijoles y pico de gallo" }
+      ]
+    },
+    {
+      "name": "Dorilocos",
+      "items": [
+        { "name": "Dorilocos de cochinita", "price": 27000, "description": "Doritos con guacamole, pico de gallo, quesos y carne" },
+        { "name": "Dorilocos de pastor", "price": 27000, "description": "Doritos con guacamole, pico de gallo, quesos y carne" },
+        { "name": "Dorilocos de birria", "price": 29000, "description": "Doritos con guacamole, pico de gallo, quesos y carne" }
+      ]
+    },
+    {
+      "name": "Flautas",
+      "items": [
+        { "name": "Flautas de papa", "price": 20000, "description": "5 tortillas doradas de maíz con salsa de la casa, guacamole y queso" },
+        { "name": "Flautas de pollo", "price": 15500, "description": "5 tortillas doradas de maíz con salsa de la casa, guacamole y queso" }
+      ]
+    },
+    {
+      "name": "Burritos",
+      "items": [
+        { "name": "Burrito de chicharrón y chorizo", "price": 25500, "description": "Tortilla de harina jumbo con queso, guacamole, frijoles, arroz y pico de gallo" },
+        { "name": "Burrito de cochinita", "price": 25500, "description": "Tortilla de harina jumbo con queso, guacamole, frijoles, arroz y pico de gallo" },
+        { "name": "Burrito de pastor", "price": 25500, "description": "Tortilla de harina jumbo con queso, guacamole, frijoles, arroz y pico de gallo" },
+        { "name": "Burrito de birria", "price": 27500, "description": "Tortilla de harina jumbo con queso, guacamole, frijoles, arroz y pico de gallo" }
+      ]
+    },
+    {
+      "name": "Quesadillas",
+      "items": [
+        { "name": "Quesadillas de chicharrón y chorizo", "price": 22500, "description": "2 tortillas de harina con queso" },
+        { "name": "Quesadillas de cochinita", "price": 22500, "description": "2 tortillas de harina con queso" },
+        { "name": "Quesadillas de pastor", "price": 22500, "description": "2 tortillas de harina con queso" },
+        { "name": "Quesadillas de birria", "price": 24500, "description": "2 tortillas de harina con queso" }
+      ]
+    },
+    {
+      "name": "Birriamen",
+      "items": [
+        { "name": "Birriamen", "price": 29900, "description": "Caldo de birria con fideos ramen queso gratinado y cheddar acompañado de nachos" }
+      ]
+    },
+    {
+      "name": "Quesabirria",
+      "items": [
+        { "name": "Quesabirria", "price": 38000, "description": "Tortilla jumbo con birria queso derretido y guacamole acompañado de caldito" }
+      ]
+    },
+    {
+      "name": "Menú infantil",
+      "items": [
+        { "name": "Menú infantil", "price": 17000, "description": "Nuggets con papas a la francesa y queso cheddar" }
+      ]
+    },
+    {
+      "name": "Extras",
+      "items": [
+        { "name": "Porción de papas", "price": 8000 },
+        { "name": "Adición de proteína", "price": 9000 },
+        { "name": "Porción de nachos", "price": 7000 },
+        { "name": "Adición de tortillas", "price": 4000 }
+      ]
+    },
+    {
+      "name": "Cantaritos limonadas",
+      "items": [
+        { "name": "Limonada natural", "price": 13500, "description": "Bebida refrescante en presentación de 750ml" },
+        { "name": "Limonada cerezada", "price": 14500, "description": "Bebida refrescante en presentación de 750ml" },
+        { "name": "Limonada hierbabuena", "price": 14500, "description": "Bebida refrescante en presentación de 750ml" },
+        { "name": "Limonada maracuyá", "price": 15500, "description": "Bebida refrescante en presentación de 750ml" },
+        { "name": "Limonada maracumango", "price": 15500, "description": "Bebida refrescante en presentación de 750ml" },
+        { "name": "Limonada tamarindo", "price": 15500, "description": "Bebida refrescante en presentación de 750ml" },
+        { "name": "Limonada coco", "price": 16000, "description": "Bebida refrescante en presentación de 750ml" },
+        { "name": "Limonada horchata", "price": 16000, "description": "Bebida refrescante en presentación de 750ml" }
+      ]
+    },
+    {
+      "name": "Cantaritos con tequila",
+      "items": [
+        { "name": "Amor eterno", "price": 22000, "description": "Sandía fresca con un toque inolvidable" },
+        { "name": "Passion de gavilanes", "price": 22000, "description": "Gulupa dulce, tropical y adictiva" },
+        { "name": "Paloma", "price": 22000, "description": "Toronja, pizca de sal y un poquito de picante" },
+        { "name": "Margarita", "price": 22000, "description": "No es la que conoces, es mejor dulce y cítrica" }
+      ]
+    },
+    {
+      "name": "Cantaritos con vodka",
+      "items": [
+        { "name": "Acapulco shore", "price": 22000, "description": "Mandarina jugosa, el verano en cada sorbo" },
+        { "name": "Jamaica pero sabe a tamarindo", "price": 22000, "description": "Jamaica con cítricos, dulce y ácida a la vez" },
+        { "name": "La garrotera", "price": 22000, "description": "Naranja, limón y tajín, peligrosa y deliciosa" }
+      ]
+    },
+    {
+      "name": "Sed de la mala",
+      "items": [
+        { "name": "Cerveza Tecate", "price": 6000 },
+        { "name": "Shot tequila", "price": 12000 },
+        { "name": "Coctél de jamaica", "price": 18000 },
+        { "name": "Tequila sunrise", "price": 18000 }
+      ]
+    },
+    {
+      "name": "Bebidas",
+      "items": [
+        { "name": "Coca Cola/Zero", "price": 6000 },
+        { "name": "Agua botella", "price": 6000 },
+        { "name": "Agua con gas", "price": 6000 },
+        { "name": "Agua de jamaica", "price": 13000 },
+        { "name": "Zumo de limón", "price": 1000 },
+        { "name": "Michelado con chamoy y tajín", "price": 2000, "description": "Pide cualquier bebida o cantarito michelado con chamoy y tajín por $2mil" }
+      ]
+    }
+  ],
+  "cross_sells": [
+    { "source": "Tacos de pastor", "suggested": "Limonada horchata", "type": "drink" },
+    { "source": "Tacos de pastor", "suggested": "Porción de nachos", "type": "complement" },
+    { "source": "Tacos de cochinita", "suggested": "Limonada maracuyá", "type": "drink" },
+    { "source": "Tacos de chicharrón y chorizo", "suggested": "Cerveza Tecate", "type": "drink" },
+    { "source": "Tacos de birria", "suggested": "Limonada tamarindo", "type": "drink" },
+    { "source": "Taquiza 9 tacos", "suggested": "Limonada natural", "type": "drink" },
+    { "source": "Taquiza 9 tacos", "suggested": "Porción de nachos", "type": "complement" },
+    { "source": "Enchiladas de birria", "suggested": "Margarita", "type": "drink" },
+    { "source": "Papas chingonas de pastor", "suggested": "Paloma", "type": "drink" },
+    { "source": "Nachos de pastor", "suggested": "Cerveza Tecate", "type": "drink" },
+    { "source": "Dorilocos de cochinita", "suggested": "Limonada maracumango", "type": "drink" },
+    { "source": "Flautas de pollo", "suggested": "Agua de jamaica", "type": "drink" },
+    { "source": "Burrito de pastor", "suggested": "Porción de papas", "type": "complement" },
+    { "source": "Burrito de birria", "suggested": "Limonada coco", "type": "drink" },
+    { "source": "Quesadillas de pastor", "suggested": "Limonada cerezada", "type": "drink" },
+    { "source": "Birriamen", "suggested": "Agua de jamaica", "type": "drink" },
+    { "source": "Quesabirria", "suggested": "Coca Cola/Zero", "type": "drink" },
+    { "source": "Menú infantil", "suggested": "Limonada natural", "type": "drink" },
+    { "source": "Cerveza Tecate", "suggested": "Michelado con chamoy y tajín", "type": "complement" },
+    { "source": "Shot tequila", "suggested": "Cerveza Tecate", "type": "complement" }
+  ]
+}

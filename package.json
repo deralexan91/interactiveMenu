@@ -18,6 +18,7 @@
     "db:backup": "npm run db:backup -w server --",
     "db:restore": "npm run db:restore -w server --",
     "platform:admin": "npm run platform:admin -w server --",
+    "menu:import": "npm run menu:import -w server --",
     "build": "npm run build -w client",
     "start": "npm run start -w server"
   },

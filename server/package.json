@@ -14,7 +14,8 @@
     "smoke": "node scripts/smoke.js",
     "db:backup": "node scripts/backup.js",
     "db:restore": "node scripts/restore.js",
-    "platform:admin": "node scripts/platform-admin.js"
+    "platform:admin": "node scripts/platform-admin.js",
+    "menu:import": "node scripts/import-menu.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.15.0",

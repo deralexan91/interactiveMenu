@@ -63,6 +63,8 @@ Tras re-ejecutar `db:seed` con la API encendida, reiníciala (o espera 5 min): l
 
 Paso a paso gratuito (Supabase + Render + Netlify, sin tarjeta): **[DEPLOY.md](DEPLOY.md)**. `render.yaml` y `netlify.toml` ya traen la configuración.
 
+Cargar un menú completo desde JSON en un restaurante ya registrado: `npm run menu:import -- <slug> src/db/menus/<archivo>.json` (`--replace` sustituye su menú actual). Ejemplo: `server/src/db/menus/cantaritos.json` (demo).
+
 Copias de seguridad (el plan gratuito de Supabase no las hace): `npm run db:backup` exporta cada tabla a `backups/<fecha>/`; `npm run db:restore -- <carpeta>` las carga en una base vacía y migrada.
 
 En producción sin proveedor de imágenes (`SUPABASE_*` o `CLOUDINARY_URL`) la subida devuelve 503.
