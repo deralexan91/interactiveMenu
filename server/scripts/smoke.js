@@ -131,6 +131,10 @@ check('bad allergen 400', (await call('POST', '/admin/items', { token: other, bo
 check('item in foreign category 404', (await call('POST', '/admin/items', { token: other, body: { category_id: anItem.category_id, name: 'X', price: 1 } })).status === 404);
 const upd = await call('PUT', `/admin/items/${it1.data.item.id}`, { token: other, body: { price: 13500, description: 'Con queso' } });
 check('update item', upd.data.item?.price === 13500, upd.data);
+const rec = await call('PUT', `/admin/items/${it1.data.item.id}`, { token: other, body: { is_recommended: true } });
+check('mark item recommended', rec.data.item?.is_recommended === true, rec.data);
+check('new item not recommended by default', it2.data.item.is_recommended === false, it2.data);
+check('is_recommended must be boolean', (await call('PUT', `/admin/items/${it1.data.item.id}`, { token: other, body: { is_recommended: 'yes' } })).status === 400);
 check('use AI without AI text 400', (await call('PUT', `/admin/items/${it1.data.item.id}`, { token: other, body: { use_ai_description: true } })).status === 400);
 
 const rule = await call('POST', '/admin/cross-sells', { token: other, body: { source_item_id: it1.data.item.id, suggested_item_id: it2.data.item.id, suggestion_type: 'drink' } });
@@ -141,6 +145,7 @@ check('cross-tenant cross-sell 400', (await call('POST', '/admin/cross-sells', {
 const otherSlug = signup.data.restaurant.slug;
 const otherMenu = await call('GET', `/${otherSlug}/menu`);
 check('new tenant public menu reflects edits (cache invalidated)', allItems(otherMenu.data).length === 2 && otherMenu.data.cross_sells[it1.data.item.id]?.length === 1, otherMenu.data);
+check('public menu exposes is_recommended', allItems(otherMenu.data).find((i) => i.id === it1.data.item.id)?.is_recommended === true);
 const at1am = await call('GET', `/${otherSlug}/menu?time=01:00`);
 check('midnight-crossing window open at 01:00', at1am.data.categories.some((c) => c.slug === 'cena-tardia'));
 

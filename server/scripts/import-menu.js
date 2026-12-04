@@ -1,6 +1,7 @@
 // Loads a whole menu (categories, dishes, suggestions) from a JSON file into an existing restaurant.
 //   npm run menu:import -- <restaurant-slug> <file.json> [--replace]
 // Example: npm run menu:import -- cantaritos src/db/menus/cantaritos.json
+// Optional per dish: "recommended": true (shown in «Recomendados» at the top of the menu).
 // Images: "image" per dish and restaurant.cover_image_url / logo_url (URLs, or paths served by the web app such as /demo/…).
 // Refuses if the restaurant already has categories, unless --replace (deletes its current menu first).
 // The running API caches menus for 5 minutes: the new menu may take that long to appear.
@@ -67,11 +68,11 @@ async function run() {
       );
       for (const [ii, i] of (c.items || []).entries()) {
         const { rows: [item] } = await client.query(
-          `INSERT INTO menu_items (restaurant_id, category_id, name, slug, description, price, image_url, allergens, dietary_tags, display_order)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
+          `INSERT INTO menu_items (restaurant_id, category_id, name, slug, description, price, image_url, allergens, dietary_tags, is_recommended, display_order)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
           [
             restaurant.id, category.id, i.name, slugify(i.name), i.description || null, Number(i.price), i.image || null,
-            JSON.stringify(i.allergens || []), JSON.stringify(i.dietary_tags || []), ii + 1,
+            JSON.stringify(i.allergens || []), JSON.stringify(i.dietary_tags || []), i.recommended === true, ii + 1,
           ],
         );
         itemIds.set(i.name, item.id);

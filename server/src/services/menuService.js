@@ -33,7 +33,7 @@ async function loadMenu(restaurant) {
       [restaurant.id],
     ),
     query(
-      `SELECT id, category_id, name, slug, price, image_url, allergens, dietary_tags, is_popular, display_order,
+      `SELECT id, category_id, name, slug, price, image_url, allergens, dietary_tags, is_popular, is_recommended, display_order,
               CASE WHEN use_ai_description AND ai_description IS NOT NULL THEN ai_description ELSE description END AS description
        FROM menu_items WHERE restaurant_id = $1 AND is_active AND deleted_at IS NULL
        ORDER BY display_order, name`,

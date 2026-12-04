@@ -61,6 +61,7 @@ function itemFields(b, partial) {
     allergens: stringList(b, 'allergens', ALLERGEN_KEYS),
     dietary_tags: stringList(b, 'dietary_tags', DIETARY_KEYS),
     is_active: bool(b, 'is_active'),
+    is_recommended: bool(b, 'is_recommended'),
   };
   if (f.name === null) throw badRequest('El nombre es obligatorio');
   if (f.ai_description === null && f.use_ai_description === undefined) f.use_ai_description = false;

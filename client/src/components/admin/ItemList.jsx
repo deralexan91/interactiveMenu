@@ -34,14 +34,17 @@ export default function ItemList({ items, setItems, categories, currency, onEdit
     }
   }
 
-  async function toggleActive(item) {
+  async function toggle(item, field) {
     try {
-      const updated = await admin.updateItem(item.id, { is_active: !item.is_active });
+      const updated = await admin.updateItem(item.id, { [field]: !item[field] });
       setItems(items.map((i) => (i.id === item.id ? updated : i)));
     } catch (err) {
       toast(err.message, 'error');
     }
   }
+  const toggleActive = (item) => toggle(item, 'is_active');
+  const toggleRecommended = (item) => toggle(item, 'is_recommended');
+  const recommendedCount = items.filter((i) => i.is_recommended).length;
 
   async function remove(item) {
     if (!window.confirm(`¿Eliminar «${item.name}»? También se borran sus sugerencias.`)) return;
@@ -73,6 +76,15 @@ export default function ItemList({ items, setItems, categories, currency, onEdit
         </select>
       </div>
 
+      {items.length > 0 && (
+        <p className="flex items-center gap-1.5 text-sm text-ink-soft">
+          <Icon name="star" size={16} className="shrink-0 text-rec" />
+          {recommendedCount
+            ? `${recommendedCount} ${recommendedCount === 1 ? 'plato recomendado aparece' : 'platos recomendados aparecen'} arriba del menú.`
+            : 'Marca con la estrella los platos que quieres destacar arriba del menú.'}
+        </p>
+      )}
+
       {groups.length === 0 && (
         <p className="card px-4 py-10 text-center text-ink-soft">
           {items.length ? 'Ningún plato coincide con la búsqueda.' : 'Aún no tienes platos. Agrega el primero con «Nuevo plato».'}
@@ -88,7 +100,7 @@ export default function ItemList({ items, setItems, categories, currency, onEdit
             <ul className="divide-y divide-line">
               {groupItems.map((item) => (
                 <li key={item.id} className="px-3 py-2">
-                  <Row item={item} currency={currency} onEdit={onEdit} onToggle={toggleActive} onRemove={remove} />
+                  <Row item={item} currency={currency} onEdit={onEdit} onToggle={toggleActive} onRecommend={toggleRecommended} onRemove={remove} />
                 </li>
               ))}
             </ul>
@@ -98,7 +110,7 @@ export default function ItemList({ items, setItems, categories, currency, onEdit
               items={groupItems}
               getId={(i) => i.id}
               onReorder={(next) => reorder(groupItems, next)}
-              renderItem={(item) => <Row item={item} currency={currency} onEdit={onEdit} onToggle={toggleActive} onRemove={remove} />}
+              renderItem={(item) => <Row item={item} currency={currency} onEdit={onEdit} onToggle={toggleActive} onRecommend={toggleRecommended} onRemove={remove} />}
             />
           )}
         </div>
@@ -107,7 +119,7 @@ export default function ItemList({ items, setItems, categories, currency, onEdit
   );
 }
 
-function Row({ item, currency, onEdit, onToggle, onRemove }) {
+function Row({ item, currency, onEdit, onToggle, onRecommend, onRemove }) {
   return (
     <div className="flex items-center gap-3">
       <ItemImage item={item} className="size-11 shrink-0 rounded-md text-base" />
@@ -116,6 +128,7 @@ function Row({ item, currency, onEdit, onToggle, onRemove }) {
         <p className="flex flex-wrap items-center gap-1.5 text-xs text-ink-mute">
           {formatPrice(item.price, currency)}
           {item.use_ai_description && <span className="rounded-sm bg-ai-bg px-1 font-semibold text-ai">IA</span>}
+          {item.is_recommended && <span className="rounded-sm bg-rec-bg px-1 font-semibold text-rec">Recomendado</span>}
           {item.is_popular && <span className="rounded-sm bg-hot-bg px-1 font-semibold text-hot">Popular</span>}
         </p>
       </div>
@@ -123,6 +136,16 @@ function Row({ item, currency, onEdit, onToggle, onRemove }) {
         <input type="checkbox" checked={item.is_active} onChange={() => onToggle(item)} className="size-4 accent-ink" />
         Visible
       </label>
+      <button
+        type="button"
+        className={`btn-ghost btn-sm ${item.is_recommended ? 'text-rec' : 'text-ink-mute'}`}
+        onClick={() => onRecommend(item)}
+        aria-pressed={item.is_recommended}
+        aria-label={`Recomendar ${item.name}`}
+        title={item.is_recommended ? 'Quitar de Recomendados' : 'Recomendar: aparece arriba del menú'}
+      >
+        <Icon name="star" size={16} className={item.is_recommended ? 'fill-current' : ''} />
+      </button>
       <button type="button" className="btn-ghost btn-sm" onClick={() => onEdit(item)} aria-label={`Editar ${item.name}`}>
         <Icon name="edit" size={16} />
       </button>

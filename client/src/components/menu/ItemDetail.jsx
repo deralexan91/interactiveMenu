@@ -4,6 +4,7 @@ import { formatPrice } from '../../utils/formatters.js';
 import { allergenLabel, dietaryLabel } from '../../utils/allergenHelpers.js';
 import Icon from '../shared/Icon.jsx';
 import PopularBadge from './PopularBadge.jsx';
+import RecommendedBadge from './RecommendedBadge.jsx';
 import ItemImage from './ItemImage.jsx';
 import CrossSellCard from './CrossSellCard.jsx';
 import QtyStepper from './QtyStepper.jsx';
@@ -77,7 +78,12 @@ export default function ItemDetail({ item, suggestions, currency, inOrder = 0, o
 
           <div className="space-y-5 px-5 pt-4 pb-5">
             <header className="space-y-2">
-              {item.is_popular && <PopularBadge size="md" />}
+              {(item.is_recommended || item.is_popular) && (
+                <div className="flex flex-wrap gap-2">
+                  {item.is_recommended && <RecommendedBadge size="md" />}
+                  {item.is_popular && <PopularBadge size="md" />}
+                </div>
+              )}
               <h2 id="item-detail-title" className="text-xl leading-tight font-bold">
                 {item.name}
               </h2>

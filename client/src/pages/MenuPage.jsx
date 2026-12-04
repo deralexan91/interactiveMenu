@@ -40,7 +40,15 @@ export default function MenuPage() {
     () => (menu ? filterMenu(menu, { minutes, allergens: filters.allergens, dietary: filters.dietary }) : null),
     [menu, minutes, filters],
   );
-  const shown = useMemo(() => (available ? filterMenu(available, { search }) : null), [available, search]);
+  const filtered = useMemo(() => (available ? filterMenu(available, { search }) : null), [available, search]);
+
+  // Dishes the restaurant recommends go first, as their own section (and tab). Hidden while searching.
+  const shown = useMemo(() => {
+    if (!filtered || search.trim()) return filtered;
+    const items = filtered.categories.flatMap((c) => c.items).filter((i) => i.is_recommended);
+    if (!items.length) return filtered;
+    return { ...filtered, categories: [{ id: RECOMMENDED_ID, slug: RECOMMENDED_ID, name: 'Recomendados', items }, ...filtered.categories] };
+  }, [filtered, search]);
   const openNow = useMemo(() => (menu ? filterMenu(menu, { minutes }) : null), [menu, minutes]);
 
   const itemsById = useMemo(
@@ -89,7 +97,7 @@ export default function MenuPage() {
 
   const trackCategory = useCallback(
     (categoryId, source) => {
-      if (seenCategories.current.has(categoryId)) return;
+      if (categoryId === RECOMMENDED_ID || seenCategories.current.has(categoryId)) return;
       seenCategories.current.add(categoryId);
       track(EVENT_TYPES.CATEGORY_VIEW, { category_id: categoryId, metadata: { source } });
     },
@@ -239,6 +247,7 @@ export default function MenuPage() {
                 currency={currency}
                 onOpen={openItem}
                 track={track}
+                highlight={category.id === RECOMMENDED_ID}
                 sectionRef={(node) => sections.current.set(category.id, node)}
               />
             ))}
@@ -259,6 +268,8 @@ export default function MenuPage() {
     </MenuLayout>
   );
 }
+
+const RECOMMENDED_ID = 'recomendados';
 
 const stickyHeight = () => parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sticky-h'), 10) || 128;
 

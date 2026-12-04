@@ -8,7 +8,7 @@ import AIDescriptionButton from './AIDescriptionButton.jsx';
 
 const EMPTY = {
   name: '', category_id: '', price: '', description: '', ai_description: '', use_ai_description: false,
-  image_url: '', allergens: [], dietary_tags: [], is_active: true,
+  image_url: '', allergens: [], dietary_tags: [], is_active: true, is_recommended: false,
 };
 
 /** Create/edit a menu item. Mount with key={item.id || 'new'}. */
@@ -59,6 +59,7 @@ export default function ItemForm({ item, categories, onClose, onSaved }) {
       allergens: form.allergens,
       dietary_tags: form.dietary_tags,
       is_active: form.is_active,
+      is_recommended: form.is_recommended,
     };
     setBusy(true);
     setError('');
@@ -179,6 +180,14 @@ export default function ItemForm({ item, categories, onClose, onSaved }) {
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={form.is_active} onChange={(e) => set('is_active', e.target.checked)} className="size-4 accent-ink" />
           Visible en el menú
+        </label>
+
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" checked={form.is_recommended} onChange={(e) => set('is_recommended', e.target.checked)} className="mt-0.5 size-4 accent-ink" />
+          <span>
+            Recomendado
+            <span className="block text-ink-mute">Aparece en «Recomendados», arriba del menú, además de en su categoría.</span>
+          </span>
         </label>
 
         <FormError message={error} />

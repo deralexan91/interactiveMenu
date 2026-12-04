@@ -13,7 +13,8 @@
           "name": "Tacos de pastor",
           "price": 22900,
           "description": "Tres tacos en tortillas de maíz hechos a mano",
-          "image": "/demo/cantaritos/tacos.webp"
+          "image": "/demo/cantaritos/tacos.webp",
+          "recommended": true
         },
         {
           "name": "Tacos de cochinita",
@@ -90,7 +91,8 @@
           "name": "Papas chingonas de cochinita",
           "price": 28000,
           "description": "Papas fritas con guacamole, carne queso, frijoles y pico de gallo",
-          "image": "/demo/cantaritos/nachos.webp"
+          "image": "/demo/cantaritos/nachos.webp",
+          "recommended": true
         },
         {
           "name": "Papas chingonas de pastor",
@@ -242,7 +244,8 @@
           "name": "Quesabirria",
           "price": 38000,
           "description": "Tortilla jumbo con birria queso derretido y guacamole acompañado de caldito",
-          "image": "/demo/cantaritos/quesadillas.webp"
+          "image": "/demo/cantaritos/quesadillas.webp",
+          "recommended": true
         }
       ]
     },
@@ -338,7 +341,8 @@
           "name": "Amor eterno",
           "price": 22000,
           "description": "Sandía fresca con un toque inolvidable",
-          "image": "/demo/cantaritos/cantarito-rosado.webp"
+          "image": "/demo/cantaritos/cantarito-rosado.webp",
+          "recommended": true
         },
         {
           "name": "Passion de gavilanes",

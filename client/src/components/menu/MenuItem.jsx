@@ -3,9 +3,10 @@ import { useImpression } from '../../hooks/useEventTracker.js';
 import { formatPrice } from '../../utils/formatters.js';
 import { DIETARY_SHORT, dietaryLabel } from '../../utils/allergenHelpers.js';
 import PopularBadge from './PopularBadge.jsx';
+import RecommendedBadge from './RecommendedBadge.jsx';
 import ItemImage from './ItemImage.jsx';
 
-export default function MenuItem({ item, currency, onOpen, track }) {
+export default function MenuItem({ item, currency, onOpen, track, source = 'category_browse', showRecommended = true }) {
   const impressionRef = useImpression(() =>
     track(EVENT_TYPES.ITEM_VIEW, { item_id: item.id, category_id: item.category_id }),
   );
@@ -13,7 +14,7 @@ export default function MenuItem({ item, currency, onOpen, track }) {
   function handleClick(e) {
     const fromBadge = Boolean(e.target.closest('[data-badge]'));
     if (fromBadge) track(EVENT_TYPES.BADGE_CLICKED, { item_id: item.id, category_id: item.category_id });
-    onOpen(item, fromBadge ? 'popular_badge' : 'category_browse');
+    onOpen(item, fromBadge ? 'popular_badge' : source);
   }
 
   return (
@@ -26,6 +27,7 @@ export default function MenuItem({ item, currency, onOpen, track }) {
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <h3 className="text-[15px] leading-snug font-semibold">{item.name}</h3>
+            {showRecommended && item.is_recommended && <RecommendedBadge />}
             {item.is_popular && <PopularBadge />}
           </div>
           {item.description && <p className="mt-1 line-clamp-2 text-sm leading-snug text-ink-soft">{item.description}</p>}

@@ -93,7 +93,7 @@ export async function reorderCategories(restaurantId, ids) {
 // ── Items ──────────────────────────────────────────────────
 
 const ITEM_SELECT = `SELECT i.id, i.category_id, c.name AS category_name, i.name, i.slug, i.description,
-  i.ai_description, i.use_ai_description, i.price, i.image_url, i.allergens, i.dietary_tags, i.is_popular,
+  i.ai_description, i.use_ai_description, i.price, i.image_url, i.allergens, i.dietary_tags, i.is_popular, i.is_recommended,
   i.display_order, i.is_active, i.created_at, i.updated_at
   FROM menu_items i JOIN categories c ON c.id = i.category_id`;
 
@@ -126,14 +126,14 @@ export async function createItem(restaurantId, fields) {
   const slug = await uniqueSlug(fields.name, slugTaken('menu_items', restaurantId));
   const { rows: [{ id }] } = await query(
     `INSERT INTO menu_items (restaurant_id, category_id, name, slug, description, price, image_url,
-       allergens, dietary_tags, is_active, display_order)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
+       allergens, dietary_tags, is_active, is_recommended, display_order)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11,
        (SELECT coalesce(max(display_order), 0) + 1 FROM menu_items WHERE category_id = $2 AND deleted_at IS NULL))
      RETURNING id`,
     [
       restaurantId, fields.category_id, fields.name, slug, fields.description ?? null, fields.price,
       fields.image_url ?? null, JSON.stringify(fields.allergens ?? []), JSON.stringify(fields.dietary_tags ?? []),
-      fields.is_active ?? true,
+      fields.is_active ?? true, fields.is_recommended ?? false,
     ],
   );
   await changed(restaurantId);
