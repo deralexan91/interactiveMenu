@@ -7,6 +7,7 @@ import { ToastProvider, useToast } from '../components/shared/Toast.jsx';
 import LoadingSpinner from '../components/shared/LoadingSpinner.jsx';
 import Modal from '../components/shared/Modal.jsx';
 import Icon from '../components/shared/Icon.jsx';
+import { FormError } from '../components/shared/AuthShell.jsx';
 
 const DAY = 24 * 60 * 60 * 1000;
 const fold = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -29,6 +30,7 @@ function Platform() {
   const [search, setSearch] = useState('');
   const [toDelete, setToDelete] = useState(null);
   const [entering, setEntering] = useState(null);
+  const [creating, setCreating] = useState(false);
 
   const logout = useCallback(() => {
     platformTokenStore.clear();
@@ -98,7 +100,13 @@ function Platform() {
       </header>
 
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 lg:px-8">
-        <h1 className="text-xl font-bold lg:text-2xl">Restaurantes</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-xl font-bold lg:text-2xl">Restaurantes</h1>
+          <button type="button" className="btn-primary" onClick={() => setCreating(true)}>
+            <Icon name="plus" size={18} />
+            Nuevo restaurante
+          </button>
+        </div>
 
         {error && (
           <div role="alert" className="flex flex-wrap items-center gap-3 rounded-md bg-danger-bg px-4 py-3 text-sm text-danger">
@@ -152,6 +160,7 @@ function Platform() {
       </main>
 
       <DeleteDialog restaurant={toDelete} onCancel={() => setToDelete(null)} onConfirm={confirmDelete} />
+      {creating && <CreateDialog onClose={() => setCreating(false)} onCreated={load} onEnter={enter} />}
     </div>
   );
 }
@@ -211,6 +220,148 @@ function RestaurantRow({ restaurant: r, entering, onEnter, onDelete }) {
         </button>
       </div>
     </li>
+  );
+}
+
+const EMPTY_RESTAURANT = { restaurant_name: '', city: '', owner_name: '', owner_email: '', password: '' };
+
+/** Create a restaurant + owner. After saving, shows the access data once (with the generated password). */
+function CreateDialog({ onClose, onCreated, onEnter }) {
+  const toast = useToast();
+  const [form, setForm] = useState(EMPTY_RESTAURANT);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState(null);
+
+  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  async function submit(e) {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      const body = { ...form, city: form.city.trim() || undefined, password: form.password || undefined };
+      setResult(await platformService.createRestaurant(body));
+      onCreated();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const loginUrl = `${window.location.origin}/admin/login`;
+  const accessText = result
+    ? [
+        `Restaurante: ${result.restaurant.name}`,
+        `Menú: ${window.location.origin}/${result.restaurant.slug}`,
+        `Panel: ${loginUrl}`,
+        `Correo: ${result.owner.email}`,
+        ...(result.password ? [`Contraseña: ${result.password}`] : []),
+      ].join('\n')
+    : '';
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(accessText);
+      toast('Datos de acceso copiados');
+    } catch {
+      toast('No se pudo copiar; selecciona el texto a mano', 'error');
+    }
+  }
+
+  if (result) {
+    return (
+      <Modal
+        open
+        title="Restaurante creado"
+        onClose={onClose}
+        footer={
+          <>
+            <button type="button" className="btn-secondary" onClick={() => onEnter(result.restaurant)}>
+              <Icon name="arrowRight" size={16} />
+              Entrar al panel
+            </button>
+            <button type="button" className="btn-primary" onClick={onClose}>
+              Listo
+            </button>
+          </>
+        }
+      >
+        <div className="space-y-4 text-sm">
+          <p>
+            <strong>{result.restaurant.name}</strong> ya está activo. Pásale estos datos al propietario:
+          </p>
+          <pre className="overflow-x-auto rounded-md bg-fill px-3 py-2 font-mono text-[13px] whitespace-pre-wrap">{accessText}</pre>
+          <button type="button" className="btn-secondary btn-sm" onClick={copy}>
+            <Icon name="check" size={14} />
+            Copiar datos de acceso
+          </button>
+          {result.password && (
+            <p className="rounded-md bg-hot-bg px-3 py-2 text-hot">
+              La contraseña generada solo se muestra ahora: cópiala antes de cerrar.
+            </p>
+          )}
+        </div>
+      </Modal>
+    );
+  }
+
+  return (
+    <Modal
+      open
+      title="Nuevo restaurante"
+      onClose={onClose}
+      footer={
+        <>
+          <button type="button" className="btn-secondary" onClick={onClose}>
+            Cancelar
+          </button>
+          <button type="submit" form="create-restaurant" className="btn-primary" disabled={busy}>
+            {busy ? 'Creando…' : 'Crear restaurante'}
+          </button>
+        </>
+      }
+    >
+      <form id="create-restaurant" onSubmit={submit} className="space-y-4">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="new-name" className="field-label">Nombre del restaurante</label>
+            <input id="new-name" required maxLength={255} className="field" value={form.restaurant_name} onChange={set('restaurant_name')} />
+          </div>
+          <div>
+            <label htmlFor="new-city" className="field-label">Ciudad (opcional)</label>
+            <input id="new-city" maxLength={100} className="field" value={form.city} onChange={set('city')} />
+          </div>
+          <div>
+            <label htmlFor="new-owner" className="field-label">Nombre del propietario</label>
+            <input id="new-owner" required maxLength={255} className="field" value={form.owner_name} onChange={set('owner_name')} />
+          </div>
+          <div>
+            <label htmlFor="new-email" className="field-label">Correo del propietario</label>
+            <input id="new-email" required type="email" autoComplete="off" className="field" value={form.owner_email} onChange={set('owner_email')} />
+          </div>
+        </div>
+        <div>
+          <label htmlFor="new-pass" className="field-label">Contraseña (opcional)</label>
+          <input
+            id="new-pass"
+            type="text"
+            minLength={8}
+            maxLength={72}
+            autoComplete="new-password"
+            className="field"
+            value={form.password}
+            onChange={set('password')}
+            aria-describedby="new-pass-help"
+          />
+          <p id="new-pass-help" className="mt-1 text-sm text-ink-mute">
+            Déjala vacía y se generará una segura. Con ese correo y contraseña el dueño entra a su panel.
+          </p>
+        </div>
+        <FormError message={error} />
+      </form>
+    </Modal>
   );
 }
 

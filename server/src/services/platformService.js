@@ -1,8 +1,10 @@
-// MenuIA platform administration: every restaurant, entering their panels, deleting them.
+// MenuIA platform administration: every restaurant, creating them, entering their panels, deleting them.
+import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { query } from '../db/pool.js';
 import { signImpersonationToken, signPlatformToken } from '../middleware/authMiddleware.js';
 import { HttpError, notFound } from '../utils/validators.js';
+import { signup } from './authService.js';
 import { invalidateMenu } from './menuService.js';
 import { removeRestaurantImages } from './uploadService.js';
 
@@ -62,4 +64,12 @@ export async function deleteRestaurant(restaurantId, adminId) {
   const images = await removeRestaurantImages(restaurantId);
   console.log(`[platform] admin ${adminId} deleted restaurant ${deleted.slug} (${images} images removed)`);
   return { ...deleted, images_removed: images };
+}
+
+/** New restaurant + owner account. Returns the generated password once when none was given. */
+export async function createRestaurant({ password, ...fields }, adminId) {
+  const generated = password ? null : crypto.randomBytes(9).toString('base64url'); // 12 URL-safe characters
+  const { restaurant, user } = await signup({ ...fields, password: password || generated });
+  console.log(`[platform] admin ${adminId} created restaurant ${restaurant.slug}`);
+  return { restaurant, owner: { name: user.name, email: user.email }, password: generated };
 }

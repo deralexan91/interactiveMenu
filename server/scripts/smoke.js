@@ -221,6 +221,29 @@ check('impersonated panel session', impMe.data.user?.restaurant_id === fogon.id 
 check('normal session not impersonated', (await call('GET', '/admin/me', { token: demo })).data.user.impersonated === false);
 check('impersonate unknown 404', (await call('POST', '/platform/restaurants/00000000-0000-4000-8000-000000000000/impersonate', { token: pa })).status === 404);
 
+const created = await call('POST', '/platform/restaurants', {
+  token: pa,
+  body: { restaurant_name: 'Smoke Plataforma', city: 'Ibagué', owner_name: 'Dueña', owner_email: 'smoke-creada@menuia.test' },
+});
+check('platform creates restaurant + generated password', created.status === 201 && created.data.restaurant?.slug && created.data.password?.length === 12, created.data);
+const createdLogin = await call('POST', '/admin/login', { body: { email: 'smoke-creada@menuia.test', password: created.data.password } });
+check('created owner can log in', createdLogin.status === 200 && createdLogin.data.user?.role === 'owner', createdLogin.data);
+check('created restaurant menu works', (await call('GET', `/${created.data.restaurant?.slug}/menu`)).status === 200);
+const chosen = await call('POST', '/platform/restaurants', {
+  token: pa,
+  body: { restaurant_name: 'Smoke Clave', owner_name: 'X', owner_email: 'smoke-clave@menuia.test', password: 'clave-elegida-1' },
+});
+check('platform create with chosen password returns none', chosen.status === 201 && chosen.data.password === null, chosen.data);
+check('platform create duplicate email 409', (await call('POST', '/platform/restaurants', {
+  token: pa, body: { restaurant_name: 'Y', owner_name: 'Y', owner_email: 'smoke-creada@menuia.test' },
+})).status === 409);
+check('platform create short password 400', (await call('POST', '/platform/restaurants', {
+  token: pa, body: { restaurant_name: 'Y', owner_name: 'Y', owner_email: 'smoke-corta@menuia.test', password: '123' },
+})).status === 400);
+check('restaurant token cannot create via platform', (await call('POST', '/platform/restaurants', {
+  token: demo, body: { restaurant_name: 'Y', owner_name: 'Y', owner_email: 'smoke-hack@menuia.test' },
+})).status === 401);
+
 const doomed = await call('POST', '/admin/register', {
   body: { restaurant_name: 'Smoke Borrar', city: 'Ibagué', name: 'Borrar', email: 'smoke-borrar@menuia.test', password: 'smoke-pass-1' },
 });
