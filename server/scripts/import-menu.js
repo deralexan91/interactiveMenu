@@ -1,6 +1,7 @@
 // Loads a whole menu (categories, dishes, suggestions) from a JSON file into an existing restaurant.
 //   npm run menu:import -- <restaurant-slug> <file.json> [--replace]
 // Example: npm run menu:import -- cantaritos src/db/menus/cantaritos.json
+// Images: "image" per dish and restaurant.cover_image_url / logo_url (URLs, or paths served by the web app such as /demo/…).
 // Refuses if the restaurant already has categories, unless --replace (deletes its current menu first).
 // The running API caches menus for 5 minutes: the new menu may take that long to appear.
 import fs from 'node:fs';
@@ -51,8 +52,9 @@ async function run() {
     const info = menu.restaurant || {};
     await client.query(
       `UPDATE restaurants SET name = COALESCE($2, name), description = COALESCE($3, description),
-              cuisine_type = COALESCE($4, cuisine_type) WHERE id = $1`,
-      [restaurant.id, info.name ?? null, info.description ?? null, info.cuisine_type ?? null],
+              cuisine_type = COALESCE($4, cuisine_type), cover_image_url = COALESCE($5, cover_image_url),
+              logo_url = COALESCE($6, logo_url) WHERE id = $1`,
+      [restaurant.id, info.name ?? null, info.description ?? null, info.cuisine_type ?? null, info.cover_image_url ?? null, info.logo_url ?? null],
     );
 
     const itemIds = new Map();
@@ -65,10 +67,10 @@ async function run() {
       );
       for (const [ii, i] of (c.items || []).entries()) {
         const { rows: [item] } = await client.query(
-          `INSERT INTO menu_items (restaurant_id, category_id, name, slug, description, price, allergens, dietary_tags, display_order)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+          `INSERT INTO menu_items (restaurant_id, category_id, name, slug, description, price, image_url, allergens, dietary_tags, display_order)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
           [
-            restaurant.id, category.id, i.name, slugify(i.name), i.description || null, Number(i.price),
+            restaurant.id, category.id, i.name, slugify(i.name), i.description || null, Number(i.price), i.image || null,
             JSON.stringify(i.allergens || []), JSON.stringify(i.dietary_tags || []), ii + 1,
           ],
         );
