@@ -49,12 +49,11 @@ async function run() {
     if (replace) await client.query('DELETE FROM categories WHERE restaurant_id = $1', [restaurant.id]); // cascades to dishes and rules
 
     const info = menu.restaurant || {};
-    if (info.description !== undefined || info.cuisine_type !== undefined) {
-      await client.query(
-        'UPDATE restaurants SET description = COALESCE($2, description), cuisine_type = COALESCE($3, cuisine_type) WHERE id = $1',
-        [restaurant.id, info.description ?? null, info.cuisine_type ?? null],
-      );
-    }
+    await client.query(
+      `UPDATE restaurants SET name = COALESCE($2, name), description = COALESCE($3, description),
+              cuisine_type = COALESCE($4, cuisine_type) WHERE id = $1`,
+      [restaurant.id, info.name ?? null, info.description ?? null, info.cuisine_type ?? null],
+    );
 
     const itemIds = new Map();
     let items = 0;
